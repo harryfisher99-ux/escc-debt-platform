@@ -1,0 +1,29 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Case - ESCC Debt Case Management</title><style>*{box-sizing:border-box}body{margin:0;font-family:"Segoe UI",Arial,sans-serif;font-size:15px;color:#1f2933;background:#f3f6f9}
+a{color:#005eb8}header img{display:block;width:100%;max-width:1100px}.top{background:#003c69}.wrap{max-width:1100px;margin:0 auto;padding:0 16px 40px}
+nav{background:#fff;border-bottom:2px solid #005eb8}nav .in{max-width:1100px;margin:0 auto;display:flex;flex-wrap:wrap;gap:4px;padding:0 16px}
+nav a{padding:12px 14px;text-decoration:none;color:#003c69;font-weight:600;font-size:14px;border-bottom:3px solid transparent}nav a:hover,nav a.on{border-bottom-color:#005eb8;background:#eef5fc}
+.demo{background:#fff4cc;border-bottom:1px solid #e6c94d;color:#5c4400;font-size:12.5px;padding:7px 16px;text-align:center}
+h1{color:#003c69;font-size:26px;margin:22px 0 4px}h2{color:#003c69;font-size:18px;margin:26px 0 8px}p.sub{margin:0 0 18px;color:#52606d}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:14px 0}.tile{background:#fff;border:1px solid #d5dde6;border-top:4px solid #005eb8;border-radius:6px;padding:14px 16px}
+.tile b{display:block;font-size:28px;color:#003c69}.tile span{color:#52606d;font-size:13px}
+table.t{width:100%;border-collapse:collapse;background:#fff;border:1px solid #d5dde6;font-size:13.5px}table.t th{background:#003c69;color:#fff;text-align:left;padding:9px 10px;cursor:pointer;white-space:nowrap}
+table.t td{padding:8px 10px;border-bottom:1px solid #e4e9ee;vertical-align:top}table.t tr:nth-child(even) td{background:#f7fafc}td.r,th.r{text-align:right}
+.badge{display:inline-block;padding:2px 8px;border-radius:10px;font-size:12px;font-weight:600;background:#e8f1fa;color:#003c69}.badge.red{background:#fde2e0;color:#a4160a}.badge.amb{background:#fff0cc;color:#7a4d00}.badge.grn{background:#dff3e2;color:#17692b}
+.card{background:#fff;border:1px solid #d5dde6;border-radius:6px;padding:16px 18px;margin:12px 0}.btn{background:#005eb8;color:#fff;border:0;border-radius:4px;padding:10px 18px;font-size:15px;font-weight:600;cursor:pointer}.btn.g{background:#52606d}
+input,select,textarea{font:inherit;padding:8px;border:1px solid #9aa5b1;border-radius:4px}textarea{width:100%;min-height:90px}
+pre{white-space:pre-wrap;word-break:break-word;background:#fff;border:1px solid #d5dde6;padding:12px;font-size:12.5px;line-height:1.45;font-family:Consolas,monospace}
+dl.kv{display:grid;grid-template-columns:200px 1fr;gap:6px 14px;margin:0}dl.kv dt{color:#52606d}dl.kv dd{margin:0;font-weight:600}
+.small{color:#52606d;font-size:13px}.rule{counter-increment:r;padding-left:34px;position:relative;margin:10px 0}.rule:before{content:counter(r);position:absolute;left:0;top:0;width:24px;height:24px;border-radius:12px;background:#005eb8;color:#fff;text-align:center;line-height:24px;font-weight:700;font-size:13px}</style></head><body><div class="top"><div class="wrap" style="padding-bottom:0"><header><img src="assets/escc-header.png" alt="East Sussex County Council | Adult Social Care and Children's Services | Debt Recovery"></header></div></div>
+<nav><div class="in"><a href="index.html">Dashboard</a><a href="cases.html" class="on">All cases</a><a href="text.html">All cases (plain text)</a><a href="rules.html">Recovery rules</a><a href="templates.html">Letter templates</a><a href="log.html">Notice log</a></div></nav>
+<div class="demo"><b>DEMONSTRATION.</b> Fictitious people, figures and wording. Not connected to any real East Sussex County Council system.</div><div class="wrap"><p><a href="cases.html">&larr; All cases</a></p><div id="c"></div></div><script src="data.js"></script><script src="app.js"></script><script>
+const ref=new URLSearchParams(location.search).get('ref');const base=CASES.find(c=>c.ref===ref);
+function draw(){const el=document.getElementById('c');if(!base){el.innerHTML='<h1>Not found</h1>';return}
+ const c=view(base);
+ el.innerHTML='<h1>'+c.name+' <span class="small">'+c.ref+'</span></h1><p class="sub">'+c.service+' · '+c.type+'</p>'+
+ (c.flag?'<div class="card" style="border-left:5px solid #c4421a"><b>Flag:</b> '+badge(c)+'</div>':'')+
+ '<div class="card"><dl class="kv"><dt>Amount owed</dt><dd>'+gbp(c.amount)+'</dd><dt>Address</dt><dd>'+c.address+'</dd><dt>Oldest invoice due</dt><dd>'+fd(c.oldest)+' ('+c.days+' days overdue)</dd><dt>Last notice</dt><dd>'+(c.last==='None'?'None sent yet':c.last+' on '+fd(c.lastDate))+'</dd><dt>Notes</dt><dd>'+(c.notes||'None')+'</dd></dl></div>'+
+ '<h2>Unpaid invoices</h2><table class="t"><tr><th>Invoice</th><th>Due</th><th class="r">Amount</th></tr>'+c.invoices.map(i=>'<tr><td>'+i.no+'</td><td>'+fd(i.due)+'</td><td class="r">'+gbp(i.amount)+'</td></tr>').join('')+'</table>'+
+ '<h2>Notices sent</h2><table class="t"><tr><th>Notice</th><th>Date</th></tr>'+(c.history.concat(logs().filter(x=>x.ref===c.ref).map(x=>({stage:x.stage+' (logged today)',date:x.date}))).map(h=>'<tr><td>'+h.stage+'</td><td>'+fd(h.date)+'</td></tr>').join('')||'<tr><td colspan="2">None yet</td></tr>')+'</table>'+
+ '<h2>Log a notice sent</h2><div class="card"><select id="st"><option>First reminder</option><option>Second reminder</option><option>Final notice</option></select> <button class="btn" id="go">Log notice sent</button> <span id="m" class="small"></span></div>';
+ document.getElementById('go').onclick=()=>{const r=addLog(c.ref,document.getElementById('st').value);draw();document.getElementById('m').textContent=r.msg}}
+draw();</script></body></html>
